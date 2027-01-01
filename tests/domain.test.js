@@ -36,6 +36,11 @@ test("stock prefers storefront units and falls back to total", () => {
   assert.equal(domain.stockCount({ product_stock_webflow: 4, product_stock_total: 9 }), 4);
   assert.equal(domain.stockCount({ product_stock_webflow: null, product_stock_total: 9 }), 9);
   assert.equal(domain.stockCount({ product_stock_webflow: "", product_stock_total: 3 }), 3);
+  assert.equal(domain.stockCount({ availability: 7 }), 7);
+  assert.equal(domain.stockCount({ product_stock_webflow: 4, availability: 7 }), 4);
+  assert.equal(domain.stockCount({ availability: 0 }), 0);
+  assert.equal(domain.stockCount({ availability: "2027-01-29" }), null);
+  assert.equal(domain.stockCount({ availability: true }), null);
   assert.equal(domain.stockCount({}), null);
   assert.equal(domain.aggregateStock([{ product_stock_webflow: 2 }, { product_stock_total: 3 }]), 5);
 });

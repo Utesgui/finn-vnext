@@ -224,8 +224,8 @@ function buildModelGroups(cars){
     g.priceMin = prices.length ? Math.min(...prices) : null;
     g.priceMax = prices.length ? Math.max(...prices) : null;
     g.stockCount = aggregateStock(g.versions);
-    // Listed configs carry only their own color's stock; sibling colors are
-    // separate configs. Fold in every sibling stock the DB has resolved so far.
+    // Sibling colors are separate configs: fold in their stock from the
+    // catalog's color_list, or from the DB where the list has no count.
     const stockInfos = g.versions.map(versionStockInfo);
     if (stockInfos.some(i=>i.total!=null)) g.stockCount = stockInfos.reduce((s,i)=>s+(i.total||0),0);
     g.stockPartial = stockInfos.some(i=>!i.known);
@@ -715,7 +715,7 @@ function modelCardEl(group){
     powers.length ? {ic:"i-gauge",txt:`${range(powers)} PS`} : null,
     bodies.length ? {ic:"i-car",txt:bodies.join(" / ")} : null
   ].filter(x=>x&&x.txt);
-  const meta = [group.trims.size?`${group.trims.size} ${group.trims.size===1?"trim":"trims"}`:null,group.colors.size?`${group.colors.size} ${group.colors.size===1?"color":"colors"}`:null].filter(Boolean).join(" · ");
+  const meta = [group.trims.size?`${group.trims.size} equipment ${group.trims.size===1?"level":"levels"}`:null,group.colors.size?`${group.colors.size} ${group.colors.size===1?"color":"colors"}`:null].filter(Boolean).join(" · ");
   const palMarkup = colorShots.length?`<div class="cpalette" role="group" aria-label="Colors across versions" style="--palmax:${palMaxFor(pics.length)}">${colorShots.map((s,i)=>`<button class="cpal${i===0?" on":""}" data-pal-idx="${i}" title="${esc(s.name)}${colorShots.length===1?" — only color":""}" aria-label="Show ${esc(s.name)}" aria-pressed="${i===0}"${vehicleColorStyle(s.hex)}></button>`).join("")}${group.colors.size>colorShots.length?`<span class="cpal-more">+${group.colors.size-colorShots.length}</span>`:""}</div>`:"";
   el.innerHTML = `
     <button class="card-open" data-open-group aria-label="${esc(openLabel)}"></button>

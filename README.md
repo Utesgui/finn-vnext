@@ -85,14 +85,14 @@ deployment must sit behind an identity-aware gateway, VPN, or equivalent access 
   matching configurations. Both model cards and individual version cards retain their own
   photo carousel; the version grid also exposes prices, specs, availability, favorites and
   compare actions before entering full details. Model cards count colors across each
-  version's full color set. Stock totals fold in every color variant the app has resolved
-  so far and carry a **+** while some colors are still unknown (the API lists one config
-  per version; its color siblings are separate configs whose stock isn't in the listing
-  payload). A **background stock crawler** (Settings toggle, on by default) resolves
-  the missing colors with a small worker pool — two parallel requests with a
+  version's full color set. Stock totals add up every color of the matching versions:
+  the listing payload carries a count per color in `color_list[].availability`. Where
+  that count is missing, the total uses the color variants the app has resolved so far
+  and carries a **+** while some are still unknown. A **background stock crawler**
+  (Settings toggle, on by default) resolves each color's own config, which also supplies
+  its contract terms, with a small worker pool — two parallel requests with a
   half-second pause, only while the tab is visible, cached for 12 hours in a small
-  localStorage DB — until "+" counts become exact totals, live-updating the visible
-  cards and stats. Colors the API doesn't list yet count as resolved (shown as "–"
+  localStorage DB. Colors the API doesn't list yet count as resolved (shown as "–"
   in the detail chips instead of blocking the total). Result cards and version cards
   show a finn.com-style **color palette**: click a dot to open that exact color variant.
 - **Instant client-side filtering** — fuel, brand (searchable), body type, monthly price
@@ -200,10 +200,11 @@ GET https://product-api.finn.com/cars        # Authorization: `actor` query para
 - Naming: `brand.id`, `model`, `model_year`, `trim_name`, `equipment_line`, `config.name`
 - Pricing: `price.available_price_list` (**map of term-in-months → monthly price**),
   `price.extra_km_price`, `price.msrp`, `downpayment_prices { downpayment_discount_percentage, … }`
-- Availability: `availability`, `available_from`, `available_to`, `available_terms[]`,
+- Availability: `available_from`, `available_to`, `available_terms[]`,
   `availability_by_term`
-- Stock: `product_stock_webflow` (customer-visible units), `product_stock_total`
-  (fallback/total units), `product_stock_preorder`, `states_stock`
+- Stock: `availability` (units, also per color in `color_list[].availability`). FINN dropped
+  `product_stock_webflow` / `product_stock_total` in December 2026; they are still preferred
+  when present
 - Specs: `fuel`, `cartype`, `gearshift`, `power` (kW), `ev_range`, `consumption`,
   `co2emission`, `co2_class`, `efficiency_class`, `seats`, `doors`, `engine`,
   `config_drive`, `vehicle_size { width_mm, height_mm, length_mm }`

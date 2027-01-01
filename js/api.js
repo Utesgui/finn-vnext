@@ -55,8 +55,9 @@ function trackPrices(){
   }
 
 /* ---------------- sibling color stock DB (persisted, trickle-filled) ----------
-   Each color of a version is its own config; the catalog payload only carries the
-   listed config's stock. Every config we resolve (color clicks, detail chips, or
+   Each color of a version is its own config. The catalog's color_list carries
+   per-color stock, but not each color's contract terms, and older payloads lack
+   the stock too. Every config we resolve (color clicks, detail chips, or
    the gentle background crawler below) lands here so "+" counts can become exact
    totals. ~2k uids ≈ a few dozen KB in localStorage. */
 const SIBLING_LS = "finnvnext.siblingstock.v1";
@@ -99,6 +100,8 @@ function versionStockInfo(c){
   for (const cl of list){
     const uid = cl && cl.uid!=null ? String(cl.uid) : null;
     if (uid === selfUid){ if (own!=null){ total += own; any = true; } continue; }
+    const listed = stockCount(cl); // the catalog usually lists each color's own count
+    if (listed!=null){ total += listed; any = true; continue; }
     const rec = uid ? siblingStockRec(uid) : null;
     if (rec){ // resolved: n may be null when the API has no such config (yet) — counts as known zero
       if (rec.n!=null){ total += rec.n; any = true; }

@@ -54,13 +54,16 @@
     return entries;
   }
 
+  /* Units in stock of a config or a color_list entry. FINN dropped the
+     product_stock_* fields in December 2026; `availability` carries the count now. */
   function stockCount(car) {
-    const visibleRaw = car && car.product_stock_webflow;
-    const visible = Number(visibleRaw);
-    if (visibleRaw != null && visibleRaw !== "" && Number.isFinite(visible) && visible >= 0) return visible;
-    const totalRaw = car && car.product_stock_total;
-    const total = Number(totalRaw);
-    return totalRaw != null && totalRaw !== "" && Number.isFinite(total) && total >= 0 ? total : null;
+    for (const key of ["product_stock_webflow", "product_stock_total", "availability"]) {
+      const raw = car && car[key];
+      if (typeof raw !== "number" && (typeof raw !== "string" || !raw.trim())) continue;
+      const count = Number(raw);
+      if (Number.isFinite(count) && count >= 0) return count;
+    }
+    return null;
   }
 
   function aggregateStock(cars) {

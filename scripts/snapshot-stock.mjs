@@ -32,13 +32,6 @@ async function api(params) {
   return res.json();
 }
 
-function stockOf(car) {
-  const webflow = Number(car.product_stock_webflow);
-  if (Number.isFinite(webflow) && webflow >= 0) return webflow;
-  const total = Number(car.product_stock_total);
-  return Number.isFinite(total) && total >= 0 ? total : null;
-}
-
 /* Terms a config can be subscribed for: available_terms plus price-key terms. */
 function termsOf(car) {
   const terms = new Set((Array.isArray(car.available_terms) ? car.available_terms : []).map(Number).filter(Boolean));
@@ -81,7 +74,7 @@ async function main() {
     await sleep(400);
   }
   for (const [uid, car] of listed) {
-    stock[uid] = { n: stockOf(car), t: now, tm: termsOf(car) };
+    stock[uid] = { n: domain.stockCount(car), t: now, tm: termsOf(car) };
     recordPrice(car, now);
   }
   console.log(`catalog: ${listed.size} listed configs`);
@@ -107,7 +100,7 @@ async function main() {
         const json = await api({ config_id: uid, is_for_business: true, pricing_type: "normal", limit: 3 });
         const results = Array.isArray(json.results) ? json.results : [];
         const car = results.find(x => String(x.uid ?? x.config_id) === uid) || results[0] || null;
-        stock[uid] = car ? { n: stockOf(car), t: Date.now(), tm: termsOf(car) } : { n: null, t: Date.now() };
+        stock[uid] = car ? { n: domain.stockCount(car), t: Date.now(), tm: termsOf(car) } : { n: null, t: Date.now() };
         if (car) recordPrice(car, now);
         failures = 0;
         if (++fetched % 100 === 0) console.log(`…${fetched}/${siblings.size} siblings`);
